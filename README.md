@@ -43,6 +43,8 @@ docker compose -f compose.yml -f compose.dev.yml up -d
 bash ./scripts/install.sh
 ```
 
+Die Erstinstallation setzt Deutsch als Moodle-Standardsprache.
+
 `compose.dev.yml` bindet das Plugin-Repository direkt in die Moodle- und Cron-
 Container ein. Beim Entwickeln werden Änderungen so direkt verwendet; erneutes
 Kopieren und Bauen des Images ist nicht nötig. Den Override nur lokal verwenden.

@@ -7,6 +7,7 @@ set -a
 set +a
 
 docker compose exec -T moodle php /var/www/html/admin/cli/install_database.php \
+  --lang=de \
   --agree-license \
   --fullname="${MOODLE_SITE_FULLNAME}" \
   --shortname="${MOODLE_SITE_SHORTNAME}" \
