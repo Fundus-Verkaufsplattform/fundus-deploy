@@ -52,3 +52,28 @@ splitte den agent changelog genau so wie der normale changelog in die einzelnen 
 
 - `git diff --check`: passed.
 - Docker Compose validation: not run (documentation-only changes).
+
+### 003
+
+**Timestamp (Europe/Vienna):** `2026-12-12T01:28:41+01:00`
+
+**Summary:** Prohibit `Co-authored-by` trailers in `AGENTS.md`.
+
+**Prompt (verbatim, with sensitive data redacted if needed):**
+
+```text
+mach 2. und kannst du bitte in den agents.md files dazuschreiben dass nichts co authered werden soll damit sowas gar nicht mehr passiert und commite und pushe dass dann gleich nachdem du 2. (Nur die Co-authored-by-Zeile aus Commit 126e85b entfernen (History-Rewrite):
+Inhalt, Code, Dateien und Autor bleiben 100 % unverändert – es wird nur diese eine Textzeile aus der Commit-Message entfernt.
+Dadurch ändern sich allerdings die Commit-Hashes ab 126e85b (also 3 Commits auf main: 126e85b, 1818845, c5349c3) und es ist ein git push --force-with-lease auf main nötig (alle Teammitglieder müssten danach einmal sauber pullen/rebasen).
+GitHub aktualisiert die Contributors-Liste danach automatisch (dauert meist ein paar Minuten bis Stunden).) gemacht hast
+```
+
+**Files changed:**
+
+- `AGENTS.md`
+- `docs/agent-changelogs/phinterbauer.md`
+
+**Checks and results:**
+
+- `git diff --cached --check`: passed.
+- Docker Compose validation: not run (documentation-only changes).

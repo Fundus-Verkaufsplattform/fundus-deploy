@@ -64,4 +64,7 @@ Fundus plugin. See [README.md](README.md) for setup and operating instructions.
 
 - Do not commit, push, publish images, or change remotes unless explicitly
   requested.
+- Never add `Co-authored-by` trailers (for AI agents, bots, or other accounts)
+  to commit messages, and remove any auto-generated `Co-authored-by` trailers
+  before committing or merging.
 - Never add credentials, secrets, or generated local configuration.
