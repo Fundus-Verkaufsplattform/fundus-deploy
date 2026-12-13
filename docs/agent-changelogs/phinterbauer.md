@@ -77,3 +77,48 @@ GitHub aktualisiert die Contributors-Liste danach automatisch (dauert meist ein 
 
 - `git diff --cached --check`: passed.
 - Docker Compose validation: not run (documentation-only changes).
+
+### 004
+
+**Timestamp (Europe/Vienna):** `2026-12-13T17:44:00+01:00`
+
+**Summary:** Improve GitHub Actions workflows by adding `repository_dispatch` support, switching plugin checkout to `actions/checkout@v4`, tagging app images with the plugin commit SHA and OCI labels, removing the `compose.yml` path trigger from `app.yml`, and reading `MOODLE_VERSION` from `base/Dockerfile` in both workflows.
+
+**Prompt (verbatim, with sensitive data redacted if needed):**
+
+```text
+ich möchte dass du die punkte 1-5 fixed / implementierst und danach sollst du mir sagen welche ci checks man am besten auf fundus einfügen könnte
+```
+
+**Files changed:**
+
+- `.github/workflows/app.yml`
+- `.github/workflows/base.yml`
+- `docs/agent-changelogs/phinterbauer.md`
+
+**Checks and results:**
+
+- `git diff --check`: passed.
+- Live GitHub Actions / Docker image build: not run locally.
+
+### 005
+
+**Timestamp (Europe/Vienna):** `2026-12-13T18:07:00+01:00`
+
+**Summary:** Keep the shared `docs/STYLE_GUIDE.md` in sync by documenting `moodlehq/moodle-plugin-ci` and linking its repository.
+
+**Prompt (verbatim, with sensitive data redacted if needed):**
+
+```text
+schreibe jetzt noch in die readmes dort wo sinnvoll dass wir jetzt mit dem moodle plugin ci arbeiten verlinke da auch das repo aus dem das kommt und stelle auch sicher dass das in den guides un conventions falls erforderlich auch erwähnt wird
+```
+
+**Files changed:**
+
+- `docs/STYLE_GUIDE.md`
+- `docs/agent-changelogs/phinterbauer.md`
+
+**Checks and results:**
+
+- `git diff --check`: passed (exit code 0).
+- Docker Compose validation: not run (documentation-only changes).

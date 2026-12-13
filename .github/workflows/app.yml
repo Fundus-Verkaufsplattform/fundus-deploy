@@ -1,6 +1,8 @@
 name: Build app image
 
 on:
+  repository_dispatch:
+    types: [plugin-updated]
   workflow_dispatch:
     inputs:
       plugin_ref:
@@ -11,7 +13,6 @@ on:
     branches: [main]
     paths:
       - "Dockerfile"
-      - "compose.yml"
       - ".github/workflows/app.yml"
 
 permissions:
@@ -21,7 +22,7 @@ permissions:
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: fundus-verkaufsplattform/fundus-moodle
-  BASE_IMAGE: ghcr.io/fundus-verkaufsplattform/fundus-moodle-base:5.3
+  BASE_IMAGE_NAME: fundus-verkaufsplattform/fundus-moodle-base
 
 jobs:
   build:
@@ -30,11 +31,37 @@ jobs:
       - name: Checkout deploy repo
         uses: actions/checkout@v4
 
-      - name: Checkout Fundus plugin
+      - name: Read Moodle version
+        id: moodle
         run: |
-          git clone https://github.com/Fundus-Verkaufsplattform/fundus.git plugin
-          cd plugin
-          git checkout "${{ github.event.inputs.plugin_ref || 'main' }}"
+          set -euo pipefail
+          version="$(sed -n 's/^ARG MOODLE_VERSION=//p' base/Dockerfile | head -n 1 | tr -d '\r')"
+          if [ -z "${version}" ]; then
+            echo "MOODLE_VERSION not found in base/Dockerfile" >&2
+            exit 1
+          fi
+          echo "version=${version}" >> "${GITHUB_OUTPUT}"
+
+      - name: Checkout Fundus plugin
+        id: plugin
+        uses: actions/checkout@v4
+        with:
+          repository: Fundus-Verkaufsplattform/fundus
+          ref: ${{ github.event.client_payload.plugin_ref || github.event.inputs.plugin_ref || 'main' }}
+          path: plugin
+
+      - name: Resolve plugin metadata
+        id: plugin_meta
+        env:
+          PLUGIN_SHA: ${{ steps.plugin.outputs.commit }}
+        run: |
+          set -euo pipefail
+          if [ -z "${PLUGIN_SHA}" ]; then
+            echo "Failed to resolve plugin commit SHA" >&2
+            exit 1
+          fi
+          echo "sha=${PLUGIN_SHA}" >> "${GITHUB_OUTPUT}"
+          echo "short_sha=${PLUGIN_SHA:0:12}" >> "${GITHUB_OUTPUT}"
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -54,7 +81,11 @@ jobs:
           push: true
           platforms: linux/amd64
           build-args: |
-            BASE_IMAGE=${{ env.BASE_IMAGE }}
+            BASE_IMAGE=${{ env.REGISTRY }}/${{ env.BASE_IMAGE_NAME }}:${{ steps.moodle.outputs.version }}
           tags: |
-            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:plugin-${{ steps.plugin_meta.outputs.short_sha }}
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+          labels: |
+            org.opencontainers.image.source=https://github.com/Fundus-Verkaufsplattform/fundus-deploy
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.fundus.plugin.revision=${{ steps.plugin_meta.outputs.sha }}

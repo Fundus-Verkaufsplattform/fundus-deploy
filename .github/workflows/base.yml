@@ -23,6 +23,17 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Read Moodle version
+        id: moodle
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's/^ARG MOODLE_VERSION=//p' base/Dockerfile | head -n 1 | tr -d '\r')"
+          if [ -z "${version}" ]; then
+            echo "MOODLE_VERSION not found in base/Dockerfile" >&2
+            exit 1
+          fi
+          echo "version=${version}" >> "${GITHUB_OUTPUT}"
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
@@ -41,5 +52,5 @@ jobs:
           push: true
           platforms: linux/amd64
           tags: |
-            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:5.3
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ steps.moodle.outputs.version }}
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
